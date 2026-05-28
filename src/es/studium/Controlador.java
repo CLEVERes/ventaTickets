@@ -2,12 +2,14 @@ package es.studium;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
-public class Controlador extends WindowAdapter implements ActionListener, KeyListener
+public class Controlador extends WindowAdapter implements ActionListener, KeyListener, ItemListener
 {
 	// clases
 	Modelo modelo;
@@ -48,7 +50,7 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 		{
 			if (e.getSource().equals(vistaMP.btnInfo))
 			{
-				vistaMP.choiceDlg = modelo.rellenarChoiceMPDlg(vistaMP.choiceDlg);
+				vistaMP.choiceDlg = modelo.rellenarChoiceEventos(vistaMP.choiceDlg);
 				vistaMP.dlg.setVisible(true);
 			} 
 			
@@ -85,7 +87,11 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 			{
 				this.vistaTicket = new VistaTicket();
 				this.vistaTicket.ventana.addWindowListener(this);
-				vistaTicket.choiceEvento = modelo.rellenarChoiceMPDlg(vistaTicket.choiceEvento);
+				this.vistaTicket.choiceCategoria.addItemListener(this);
+				this.vistaTicket.choiceCantidad.addItemListener(this);
+				this.vistaTicket.btnContinuar.addActionListener(this);
+				vistaTicket.choiceEvento = modelo.rellenarChoiceEventos(vistaTicket.choiceEvento);
+				vistaTicket.choiceCategoria = modelo.rellenarChoiceCategorias(vistaTicket.choiceCategoria);
 				vistaTicket.ventana.setVisible(true);
 				vistaMP.ventana.setVisible(false);
 			}
@@ -107,6 +113,88 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 				vistaMP.ventana.setVisible(true);
 				vistaInfo2.ventana.dispose();
 			}
+		}
+		
+		if (vistaTicket != null)
+		{
+			if (e.getSource().equals(vistaTicket.btnContinuar))
+			{
+				if (vistaTicket.choiceCategoria.getSelectedIndex() > 0 && vistaTicket.choiceCantidad.getSelectedIndex() > 0)
+				{
+					modelo.fk1 = vistaTicket.choiceEvento.getSelectedIndex();
+					modelo.fk2 = vistaTicket.choiceCategoria.getSelectedIndex();
+					modelo.cantidad = vistaTicket.choiceCantidad.getSelectedIndex();
+					
+					float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
+					float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[1]);
+					modelo.precioTotal = cantidadTickets * precioCategoria;;
+					
+					this.vistaConfi = new VistaConfirmacion();
+					this.vistaConfi.ventana.addWindowListener(this);
+					this.vistaConfi.dlg.addWindowListener(this);
+					this.vistaConfi.btnPago.addActionListener(this);
+					this.vistaConfi.btnCancelar.addActionListener(this);
+					if(vistaTicket.choiceCategoria.getSelectedIndex() == 1)
+					{
+						int tipoEvento = 1;
+						modelo.rellenarVistaConfi(vistaConfi, tipoEvento);
+					}
+					else if(vistaTicket.choiceCategoria.getSelectedIndex() == 2)
+					{
+						int tipoEvento = 2;
+						modelo.rellenarVistaConfi(vistaConfi, tipoEvento);
+					}
+					
+					vistaConfi.lblNombre.setText("NOMBRE: " + vistaTicket.txtNombre.getText());
+					vistaConfi.lblEmail.setText("EMAIL: " + vistaTicket.txtEmail.getText());
+					vistaConfi.lblTelefono.setText("TELEFONO: " + vistaTicket.txtTelefono.getText());
+					
+					vistaConfi.lblCategoria.setText("Categoria: " + vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[0]);
+					vistaConfi.lblPrecio.setText("Precio: " + vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[1] + " €");
+					vistaConfi.lblCantidad.setText("Tickets: " + vistaTicket.choiceCantidad.getSelectedItem());
+					vistaConfi.lblPrecioTotal.setText(vistaTicket.lblPrecioTotal.getText());
+					
+					this.vistaConfi.ventana.setVisible(true);
+					vistaTicket.ventana.setVisible(false);
+				}
+			}
+		}
+		
+		if (vistaConfi != null)
+		{
+			if (e.getSource().equals(vistaConfi.btnCancelar))
+			{
+				vistaTicket.choiceEvento.select(0);
+				vistaTicket.choiceCantidad.select(0);
+				vistaTicket.choiceCategoria.select(0);
+				vistaTicket.txtNombre.setText("");
+				vistaTicket.txtEmail.setText("");
+				vistaTicket.txtTelefono.setText("");
+				vistaTicket.lblPrecioTotal.setText("Precio Total: 0.00 €");
+				
+				vistaTicket.ventana.setVisible(true);
+				vistaConfi.ventana.dispose();
+			}
+			
+			else if (e.getSource().equals(vistaConfi.btnPago))
+			{
+				modelo.insertTicket(vistaConfi);
+				
+				if(modelo.error == true)
+				{
+					vistaConfi.lblDlg.setText("Error al realizar la compra");
+					vistaConfi.dlg.setVisible(true);
+					
+					modelo.error = false;
+				}
+				
+				else if(modelo.error == false)
+				{
+					vistaConfi.lblDlg.setText("Pago Confirmado, tu ticket sera enviado al siguiente email: " + vistaConfi.lblEmail.getText());
+					vistaConfi.dlg.setVisible(true);
+				}
+			}
+			
 		}
 		
 	}
@@ -140,6 +228,58 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 			vistaMP.ventana.setVisible(true);
 			vistaTicket.ventana.dispose();
 		}
+		
+		else if (vistaConfi != null && e.getSource().equals(vistaConfi.ventana))
+		{
+			vistaTicket.choiceEvento.select(0);
+			vistaTicket.choiceCantidad.select(0);
+			vistaTicket.choiceCategoria.select(0);
+			vistaTicket.txtNombre.setText("");
+			vistaTicket.txtEmail.setText("");
+			vistaTicket.txtTelefono.setText("");
+			vistaTicket.lblPrecioTotal.setText("Precio Total: 0.00 €");
+			
+			vistaTicket.ventana.setVisible(true);
+			vistaConfi.ventana.dispose();
+		}
+		
+		else if (vistaConfi != null && e.getSource().equals(vistaConfi.dlg))
+		{
+			vistaMP.ventana.setVisible(true);
+			vistaConfi.dlg.dispose();
+			vistaConfi.ventana.dispose();
+			vistaTicket.ventana.dispose();
+		}
+		
 	}
 
+	public void itemStateChanged(ItemEvent e)
+	{
+			if (e.getSource().equals(vistaTicket.choiceCategoria))
+			{
+				
+				if (vistaTicket.choiceCategoria.getSelectedIndex() > 0 && vistaTicket.choiceCantidad.getSelectedIndex() > 0)
+		        {
+					float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
+					float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[1]);
+					
+					float precioTotal = cantidadTickets * precioCategoria;
+					vistaTicket.lblPrecioTotal.setText("Precio Total: " + String.format("%.2f", precioTotal)  + " €");
+					vistaTicket.ventana.repaint();
+		        }
+			}
+			
+			else if (e.getSource().equals(vistaTicket.choiceCantidad))
+			{
+				if (vistaTicket.choiceCategoria.getSelectedIndex() > 0 && vistaTicket.choiceCantidad.getSelectedIndex() > 0)
+		        {
+					float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
+					float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[2]);
+					
+					float precioTotal = cantidadTickets * precioCategoria;
+					vistaTicket.lblPrecioTotal.setText("Precio Total: " + String.format("%.2f", precioTotal)  + " €");
+					vistaTicket.ventana.repaint();
+		        }
+			}
+	}
 }
