@@ -49,7 +49,7 @@ public class Modelo
 			chc.add("Selecciona un Evento");
 			while (resultSet.next())
 			{
-				chc.add(resultSet.getString("nombreEvento"));
+				chc.add(resultSet.getString("idEvento") + " - " + resultSet.getString("nombreEvento"));
 			}
 
 			resultSet.close();

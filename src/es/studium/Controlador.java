@@ -83,8 +83,11 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 			
 			else if (e.getSource().equals(vistaMP.btnTicket))
 			{
-				vistaMP.choiceDlg = modelo.rellenarChoiceMPDlg(vistaMP.choiceDlg);
-				vistaMP.dlg.setVisible(true);
+				this.vistaTicket = new VistaTicket();
+				this.vistaTicket.ventana.addWindowListener(this);
+				vistaTicket.choiceEvento = modelo.rellenarChoiceMPDlg(vistaTicket.choiceEvento);
+				vistaTicket.ventana.setVisible(true);
+				vistaMP.ventana.setVisible(false);
 			}
 		}
 		
@@ -130,6 +133,12 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 		{
 			vistaMP.ventana.setVisible(true);
 			vistaInfo2.ventana.dispose();
+		}
+		
+		else if (vistaTicket != null && e.getSource().equals(vistaTicket.ventana))
+		{
+			vistaMP.ventana.setVisible(true);
+			vistaTicket.ventana.dispose();
 		}
 	}
 
