@@ -9,6 +9,11 @@ import java.awt.Font;
 import java.awt.Frame;
 import java.awt.Label;
 
+/**
+ * Clase que genera la interfaz del menú de inicio.
+ * Permite acceder a la información de los eventos y al formulario de compra de tickets.
+ * * @author Klebert Rodriguez, Yedra de la Fuente
+ */
 public class VistaMenuPrincipal
 {
 	public Frame ventana = new Frame("E-Sport Management");
@@ -21,16 +26,16 @@ public class VistaMenuPrincipal
 	public Choice choiceDlg = new Choice();
 	public Button btnDlg = new Button("Confirmar");
 	
-	// Colores bonitos y modernos
 	private Color fondoOscuro = new Color(30, 32, 38);
 	private Color textoBlanco = new Color(240, 240, 240);
 	private Color azulElectrico = new Color(0, 123, 255);
 	private Color verdeEsmeralda = new Color(40, 167, 69);
 	
-	
+	/**
+	 * Constructor que configura el menú principal y el diálogo de selección de eventos.
+	 */
 	public VistaMenuPrincipal()
 	{
-		// --- VENTANA PRINCIPAL ---
 		ventana.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 25));
 		ventana.setBackground(fondoOscuro);
 		
@@ -55,7 +60,6 @@ public class VistaMenuPrincipal
 		ventana.setResizable(false);		
 		ventana.setLocationRelativeTo(null);
 		
-		// --- DIÁLOGOS (POP-UP) ---
 		dlg.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 20));
 		dlg.setBackground(fondoOscuro);
 		

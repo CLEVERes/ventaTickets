@@ -9,17 +9,25 @@ import java.awt.event.KeyListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
+/**
+ * Clase Controlador que gestiona la interacción entre el modelo y las vistas.
+ * Implementa la lógica de eventos para la venta de tickets.
+ * @author Klebert Rodriguez, Yedra de la Fuente
+ */
 public class Controlador extends WindowAdapter implements ActionListener, KeyListener, ItemListener
 {
-	// clases
 	Modelo modelo;
 	VistaMenuPrincipal vistaMP;
 	VistaInformacionEvento1 vistaInfo1;
 	VistaInformacionEvento2 vistaInfo2;
 	VistaTicket vistaTicket;
 	VistaConfirmacion vistaConfi;
-	VistaAgradecimiento vistaFinal;
 
+	/**
+	 * Constructor que inicializa el modelo y la vista principal asignando los listeners.
+	 * @param modelo  Instancia de la lógica de negocio.
+	 * @param vistaMP Instancia de la ventana principal.
+	 */
 	public Controlador(Modelo modelo, VistaMenuPrincipal vistaMP)
 	{
 		this.modelo = modelo;
@@ -32,31 +40,27 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 		this.vistaMP.btnDlg.addActionListener(this);
 	}
 
-	public void keyTyped(KeyEvent e)
-	{
-	}
+	public void keyTyped(KeyEvent e) {}
+	public void keyPressed(KeyEvent e) {}
+	public void keyReleased(KeyEvent e) {}
 
-	public void keyPressed(KeyEvent e)
-	{
-	}
-
-	public void keyReleased(KeyEvent e)
-	{
-	}
-
+	/**
+	 * Gestiona las acciones de los botones de todas las vistas del programa.
+	 * @param e Evento de acción.
+	 */
 	public void actionPerformed(ActionEvent e)
 	{
 		if (vistaMP != null)
 		{
+			// Abrir diálogo de selección de eventos
 			if (e.getSource().equals(vistaMP.btnInfo))
 			{
 				vistaMP.choiceDlg = modelo.rellenarChoiceEventos(vistaMP.choiceDlg);
 				vistaMP.dlg.setVisible(true);
-			} 
-			
+			}
+			// Confirmar elección en el diálogo y abrir la vista de información correspondiente
 			else if (e.getSource().equals(vistaMP.btnDlg))
 			{
-				
 				if(vistaMP.choiceDlg.getSelectedIndex() > 0)
 				{
 					if(vistaMP.choiceDlg.getSelectedIndex() == 1)
@@ -67,9 +71,7 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 						modelo.rellenarVista1(vistaInfo1);
 						vistaMP.dlg.dispose();
 						vistaMP.ventana.setVisible(false);
-						
 					}
-					
 					if(vistaMP.choiceDlg.getSelectedIndex() == 2)
 					{
 						this.vistaInfo2 = new VistaInformacionEvento2();
@@ -78,11 +80,10 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 						modelo.rellenarVista2(vistaInfo2);
 						vistaMP.dlg.dispose();
 						vistaMP.ventana.setVisible(false);
-						
 					}
 				}
 			}
-			
+			// Abrir el formulario de compra de tickets
 			else if (e.getSource().equals(vistaMP.btnTicket))
 			{
 				this.vistaTicket = new VistaTicket();
@@ -97,6 +98,7 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 			}
 		}
 		
+		// Botón volver en las vistas de información
 		if (vistaInfo1 != null)
 		{
 			if (e.getSource().equals(vistaInfo1.btnVolver))
@@ -105,7 +107,6 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 				vistaInfo1.ventana.dispose();
 			}
 		}
-		
 		if (vistaInfo2 != null)
 		{
 			if (e.getSource().equals(vistaInfo2.btnVolver))
@@ -115,6 +116,7 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 			}
 		}
 		
+		// Procesar datos del formulario y mostrar ventana de confirmación
 		if (vistaTicket != null)
 		{
 			if (e.getSource().equals(vistaTicket.btnContinuar))
@@ -124,11 +126,9 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 					modelo.fk1 = vistaTicket.choiceEvento.getSelectedIndex();
 					modelo.fk2 = vistaTicket.choiceCategoria.getSelectedIndex();
 					modelo.cantidad = vistaTicket.choiceCantidad.getSelectedIndex();
-					
 					float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
 					float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[1]);
-					modelo.precioTotal = cantidadTickets * precioCategoria;;
-					
+					modelo.precioTotal = cantidadTickets * precioCategoria;
 					this.vistaConfi = new VistaConfirmacion();
 					this.vistaConfi.ventana.addWindowListener(this);
 					this.vistaConfi.dlg.addWindowListener(this);
@@ -144,16 +144,13 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 						int tipoEvento = 2;
 						modelo.rellenarVistaConfi(vistaConfi, tipoEvento);
 					}
-					
 					vistaConfi.lblNombre.setText("NOMBRE: " + vistaTicket.txtNombre.getText());
 					vistaConfi.lblEmail.setText("EMAIL: " + vistaTicket.txtEmail.getText());
 					vistaConfi.lblTelefono.setText("TELEFONO: " + vistaTicket.txtTelefono.getText());
-					
 					vistaConfi.lblCategoria.setText("Categoria: " + vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[0]);
 					vistaConfi.lblPrecio.setText("Precio: " + vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[1] + " €");
 					vistaConfi.lblCantidad.setText("Tickets: " + vistaTicket.choiceCantidad.getSelectedItem());
 					vistaConfi.lblPrecioTotal.setText(vistaTicket.lblPrecioTotal.getText());
-					
 					this.vistaConfi.ventana.setVisible(true);
 					vistaTicket.ventana.setVisible(false);
 				}
@@ -162,6 +159,7 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 		
 		if (vistaConfi != null)
 		{
+			// Cancelar compra y resetear formulario de tickets
 			if (e.getSource().equals(vistaConfi.btnCancelar))
 			{
 				vistaTicket.choiceEvento.select(0);
@@ -171,64 +169,57 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 				vistaTicket.txtEmail.setText("");
 				vistaTicket.txtTelefono.setText("");
 				vistaTicket.lblPrecioTotal.setText("Precio Total: 0.00 €");
-				
 				vistaTicket.ventana.setVisible(true);
 				vistaConfi.ventana.dispose();
 			}
-			
+			// Confirmar inserción en BD y mostrar mensaje de éxito o error
 			else if (e.getSource().equals(vistaConfi.btnPago))
 			{
 				modelo.insertTicket(vistaConfi);
-				
 				if(modelo.error == true)
 				{
 					vistaConfi.lblDlg.setText("Error al realizar la compra");
 					vistaConfi.dlg.setVisible(true);
-					
 					modelo.error = false;
 				}
-				
 				else if(modelo.error == false)
 				{
 					vistaConfi.lblDlg.setText("Pago Confirmado, tu ticket sera enviado al siguiente email: " + vistaConfi.lblEmail.getText());
 					vistaConfi.dlg.setVisible(true);
 				}
 			}
-			
 		}
-		
 	}
-	
+
+	/**
+	 * Gestiona el cierre de las ventanas y diálogos del programa.
+	 * @param e Evento de ventana.
+	 */
 	public void windowClosing(WindowEvent e)
 	{
 		if (vistaMP != null && e.getSource().equals(vistaMP.ventana))
 		{
 			System.exit(0);
-		} 
-		
+		}
 		else if (vistaMP != null && e.getSource().equals(vistaMP.dlg))
 		{
 			vistaMP.dlg.dispose();
 		}
-		
 		else if (vistaInfo1 != null && e.getSource().equals(vistaInfo1.ventana))
 		{
 			vistaMP.ventana.setVisible(true);
 			vistaInfo1.ventana.dispose();
 		}
-		
 		else if (vistaInfo2 != null && e.getSource().equals(vistaInfo2.ventana))
 		{
 			vistaMP.ventana.setVisible(true);
 			vistaInfo2.ventana.dispose();
 		}
-		
 		else if (vistaTicket != null && e.getSource().equals(vistaTicket.ventana))
 		{
 			vistaMP.ventana.setVisible(true);
 			vistaTicket.ventana.dispose();
 		}
-		
 		else if (vistaConfi != null && e.getSource().equals(vistaConfi.ventana))
 		{
 			vistaTicket.choiceEvento.select(0);
@@ -238,11 +229,9 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 			vistaTicket.txtEmail.setText("");
 			vistaTicket.txtTelefono.setText("");
 			vistaTicket.lblPrecioTotal.setText("Precio Total: 0.00 €");
-			
 			vistaTicket.ventana.setVisible(true);
 			vistaConfi.ventana.dispose();
 		}
-		
 		else if (vistaConfi != null && e.getSource().equals(vistaConfi.dlg))
 		{
 			vistaMP.ventana.setVisible(true);
@@ -250,36 +239,35 @@ public class Controlador extends WindowAdapter implements ActionListener, KeyLis
 			vistaConfi.ventana.dispose();
 			vistaTicket.ventana.dispose();
 		}
-		
 	}
 
+	/**
+	 * Actualiza el precio total en la vista cuando cambia la selección de categoría o cantidad.
+	 * @param e Evento de cambio de item.
+	 */
 	public void itemStateChanged(ItemEvent e)
 	{
-			if (e.getSource().equals(vistaTicket.choiceCategoria))
+		if (e.getSource().equals(vistaTicket.choiceCategoria))
+		{
+			if (vistaTicket.choiceCategoria.getSelectedIndex() > 0 && vistaTicket.choiceCantidad.getSelectedIndex() > 0)
 			{
-				
-				if (vistaTicket.choiceCategoria.getSelectedIndex() > 0 && vistaTicket.choiceCantidad.getSelectedIndex() > 0)
-		        {
-					float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
-					float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[1]);
-					
-					float precioTotal = cantidadTickets * precioCategoria;
-					vistaTicket.lblPrecioTotal.setText("Precio Total: " + String.format("%.2f", precioTotal)  + " €");
-					vistaTicket.ventana.repaint();
-		        }
+				float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
+				float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[1]);
+				float precioTotal = cantidadTickets * precioCategoria;
+				vistaTicket.lblPrecioTotal.setText("Precio Total: " + String.format("%.2f", precioTotal) + " €");
+				vistaTicket.ventana.repaint();
 			}
-			
-			else if (e.getSource().equals(vistaTicket.choiceCantidad))
+		}
+		else if (e.getSource().equals(vistaTicket.choiceCantidad))
+		{
+			if (vistaTicket.choiceCategoria.getSelectedIndex() > 0 && vistaTicket.choiceCantidad.getSelectedIndex() > 0)
 			{
-				if (vistaTicket.choiceCategoria.getSelectedIndex() > 0 && vistaTicket.choiceCantidad.getSelectedIndex() > 0)
-		        {
-					float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
-					float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[2]);
-					
-					float precioTotal = cantidadTickets * precioCategoria;
-					vistaTicket.lblPrecioTotal.setText("Precio Total: " + String.format("%.2f", precioTotal)  + " €");
-					vistaTicket.ventana.repaint();
-		        }
+				float cantidadTickets = Float.parseFloat(vistaTicket.choiceCantidad.getSelectedItem());
+				float precioCategoria = Float.parseFloat(vistaTicket.choiceCategoria.getSelectedItem().split(" - ")[2]);
+				float precioTotal = cantidadTickets * precioCategoria;
+				vistaTicket.lblPrecioTotal.setText("Precio Total: " + String.format("%.2f", precioTotal) + " €");
+				vistaTicket.ventana.repaint();
 			}
+		}
 	}
 }

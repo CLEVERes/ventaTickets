@@ -7,6 +7,11 @@ import java.awt.Frame;
 import java.awt.GridLayout;
 import java.awt.Label;
 
+/**
+ * Clase que genera la vista detallada para el segundo evento.
+ * Muestra información específica como nombre, descripción, fecha, horario y ubicación.
+ * * @author Klebert Rodriguez, Yedra de la Fuente
+ */
 public class VistaInformacionEvento2
 {
 	public Frame ventana = new Frame("Detalles Evento 2");
@@ -25,6 +30,9 @@ public class VistaInformacionEvento2
 	private Color textoGris = new Color(180, 185, 190);
 	private Color grisBoton = new Color(90, 95, 100);
 
+	/**
+	 * Constructor que configura la disposición, fuentes y colores de la ventana de información del evento 2.
+	 */
 	public VistaInformacionEvento2()
 	{
 		ventana.setLayout(new GridLayout(7, 1, 0, 15));

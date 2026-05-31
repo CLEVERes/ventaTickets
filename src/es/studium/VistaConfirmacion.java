@@ -2,6 +2,12 @@ package es.studium;
 
 import java.awt.*;
 
+/**
+ * Esta clase genera la vista del resumen de los datos suministrados
+ * 
+ * @author Klebert Rodriguez, Yedra de la Fuente
+ */
+
 public class VistaConfirmacion
 {
 	public Frame ventana = new Frame("Resumen de Compra");
@@ -42,6 +48,10 @@ public class VistaConfirmacion
 	Color neonVerde = new Color(0, 255, 150);
 	Color blanco = Color.WHITE;
 
+	
+	/**
+	 * Constructor que configura el diseño, estilos y componentes de la ventana de confirmación.
+	 */
 	public VistaConfirmacion()
 	{
 		// 15 filas para que todo esté bien espaciado
